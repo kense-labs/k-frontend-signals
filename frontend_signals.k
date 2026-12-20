@@ -1,7 +1,7 @@
 namespace frontend_signals;
 
 import std;
-import .internal.core;
+import .internal.frontend_signals_core;
 
 struct Signal {
     disposed:  bool   = false,
@@ -32,7 +32,7 @@ fn subscribe(sig: Signal&, sub_id: i64) -> SubResult {
     if sub_id <= 0 {
         return SubResult { ok: false, rc: 2, sub_count: sig.sub_count, .. };
     }
-    if core::has_sub(sig.subs, sig.sub_count, sub_id) {
+    if frontend_signals_core::has_sub(sig.subs, sig.sub_count, sub_id) {
         return SubResult { ok: true, rc: 0, added: false, sub_count: sig.sub_count };
     }
     if sig.sub_count >= sig.max_subs {
