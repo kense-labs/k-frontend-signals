@@ -17,7 +17,7 @@ struct SubResult {
     sub_count: i64  = 0,
 }
 
-fn signals_diagnostic(rc: i64) -> const u8[:] {
+inline fn signals_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "signal_disposed"; }
     if rc == 2 { return "invalid_subscriber_id"; }
@@ -25,7 +25,7 @@ fn signals_diagnostic(rc: i64) -> const u8[:] {
     return "unknown_error";
 }
 
-fn subscribe(sig: Signal&, sub_id: i64) -> SubResult {
+inline fn subscribe(sig: Signal&, sub_id: i64) -> SubResult {
     if sig.disposed {
         return SubResult { ok: false, rc: 1, sub_count: sig.sub_count, .. };
     }
@@ -38,7 +38,7 @@ fn subscribe(sig: Signal&, sub_id: i64) -> SubResult {
     if sig.sub_count >= sig.max_subs {
         return SubResult { ok: false, rc: 3, sub_count: sig.sub_count, .. };
     }
-    sig.subs[sig.sub_count] = sub_id;
+    sig.subs[sig.sub_count & 7] = sub_id;
     sig.sub_count += 1;
     return SubResult { ok: true, rc: 0, added: true, sub_count: sig.sub_count };
 }
